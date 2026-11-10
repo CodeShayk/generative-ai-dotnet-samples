@@ -2,7 +2,7 @@
 
 For the first print of *Generative AI in .NET* and the code at the [`v1.0-first-print`](https://github.com/CodeShayk/generative-ai-dotnet-samples/tree/v1.0-first-print) tag.
 
-**Last updated:** 2026-11-06
+**Last updated:** 2026-11-10
 
 This page has two parts:
 
@@ -31,16 +31,24 @@ Keep in mind that:
 
 Most of these errors are API names that the packages don't have. Where a table below gives a replacement, the rest of the printed example can stay as it is.
 
+Fixing the manuscript for a later print found more problems that this first check couldn't see, so the counts above are a lower bound. They are listed in the tables below too:
+
+- **Code that compiles but misbehaves.** For example, structured-output fallbacks that never run, and a content-filter `catch` that never fires.
+- **Missing `using` lines.** About 30 blocks list their `using` directives but leave out a namespace they need. The most common gaps are `ModelContextProtocol.Server` for `[McpServerToolType]`, `[McpServerResourceType]` and `[McpServerPromptType]`, and `ModelContextProtocol.Client` for `McpClient` and the transports.
+
 ### Chapters 1 and 2
 
 | Section | As printed | Use instead |
 |---|---|---|
-| Chapter 1 "Requesting Structured (JSON) Responses", 2.2.3, 2.2.4, 2.2.5 | `T? result = await chatClient.GetResponseAsync<T>(...)` | The call returns `ChatResponse<T>`: `ChatResponse<T> response = await chatClient.GetResponseAsync<T>(...);`, then read `response.Result` |
+| Chapter 1 "Requesting Structured (JSON) Responses", 2.2.3, 2.2.4, 2.2.5 | `T? result = await chatClient.GetResponseAsync<T>(...)` | The call returns `ChatResponse<T>`: `ChatResponse<T> response = await chatClient.GetResponseAsync<T>(...);`, then `if (response.TryGetResult(out T? result)) { ... }` |
+| 2.2.5 | "`GetResponseAsync<T>` returns `null` when it cannot parse the response" | It still returns a `ChatResponse<T>`. Reading its `Result` throws when the text isn't valid for `T`, so check with `TryGetResult`, which returns `false` |
+| 3.2.7, 3.3.4, 3.4.3, 6.2.4 | `resp.Result ?? fallback` and `resp.Result?.Property ?? fallback` | These compile, but the fallback never runs, because `Result` throws instead of returning `null`. Use `resp.TryGetResult(out var value)` and fall back when it returns `false` |
 | 2.3.3 | `tool.InvokeAsync(toolCall.Arguments, ...)` | `tool.InvokeAsync(new AIFunctionArguments(toolCall.Arguments), ...)` |
 | 2.3.6 | `List<AIFunction> tools`, assigned to `ChatOptions.Tools` | Declare it as `List<AITool> tools` |
-| 2.3.6 | `days > 1 ? ["Partly cloudy", ...][..n] : ["Partly cloudy"]` | Collection expressions have no type here. Use `new[] { "Partly cloudy", ... }[..n]` and `new[] { "Partly cloudy" }` |
+| 2.3.6 | `days > 1 ? ["Partly cloudy", ...][..n] : ["Partly cloudy"]` | Collection expressions have no type here, and `Forecast` is a `List<string>`. Use `new List<string> { "Partly cloudy", ... }.Take(Math.Min(days, 5)).ToList()` and `new List<string> { "Partly cloudy" }` |
 | 2.4.5 | Overriding `GetResponseAsync(IList<ChatMessage> ...)` | The parameter is `IEnumerable<ChatMessage>`, so `messages.Count` also becomes `messages.Count()` |
 | 2.4.5 | `int _tokensUsedInWindow`, added to from `usage.TotalTokenCount` | `TotalTokenCount` is a `long?`, so make the counter a `long` |
+| 2.4.5 | `.Use(async (messages, options, innerClient, cancellationToken) => { ... })` | With one lambda, `Use` picks an overload whose third parameter is not a client. Name it and pass no streaming function: `.Use(getResponseFunc: async (...) => { ... }, getStreamingResponseFunc: null)` |
 
 ### Chapter 3
 
@@ -57,20 +65,21 @@ Most of these errors are API names that the packages don't have. Where a table b
 
 | Section | As printed | Use instead |
 |---|---|---|
-| 4.2.2, 4.4.4, 4.4.5 | `client.GetAIAgent(id)` on a `PersistentAgentsClient` | `await client.GetAIAgentAsync(id)`. This comes from the preview package `Microsoft.Agents.AI.AzureAI.Persistent`, which the printed package list leaves out |
+| 4.2.2, 4.4.4, 4.4.5 | `client.GetAIAgent(id)` on a `PersistentAgentsClient` | `await client.GetAIAgentAsync(id)`, or `client.AsAIAgent(definition)` when you already have the definition. These come from the preview package `Microsoft.Agents.AI.AzureAI.Persistent`, which the printed package list leaves out. The compiler reports them as obsolete, in favour of the newer Foundry Agents service |
 | 4.2.2 | `new AIProjectClient(endpoint: ..., credential: ...)` | Pass both arguments by position: `new AIProjectClient(new Uri(...), new DefaultAzureCredential())` |
 | 4.2.3, 4.4.4 | `OpenAIResponseClient`, `client.GetOpenAIResponseClient("gpt-4o")` | `ResponsesClient responses = client.GetResponsesClient();`. Pass the model name to `AsAIAgent(model: ...)`. Add `#pragma warning disable OPENAI001`, because OpenAI marks this API as evaluation-only |
-| 4.4.4 | `ResponseTool.CreateCodeInterpreterTool()` | `ResponseTool.CreateCodeInterpreterTool(new CodeInterpreterToolContainer(CodeInterpreterToolContainerConfiguration.CreateAutomaticContainerConfiguration()))` |
+| 4.4.4 | `ResponseTool.CreateCodeInterpreterTool()` | `ResponseTool.CreateCodeInterpreterTool(new CodeInterpreterToolContainer(CodeInterpreterToolContainerConfiguration.CreateAutomaticContainerConfiguration())).AsAITool()`. The agent's `tools` list takes `AITool`s, hence `AsAITool()` |
 | 4.2.6 | Custom agents overriding `Id`, returning `Task<AgentSession>`, and calling `new AgentSession()` | See [Section 4.2.6](#section-426-custom-agents) |
 | 4.4.2 | `new ChatClientAgentRunOptions { AdditionalTools = [...] }` | `new ChatClientAgentRunOptions(new ChatOptions { Tools = [...] })` |
 | 4.4.3, 6.5.5 | `UserInputRequests`, `FunctionApprovalRequest`, `FunctionApprovalRequestContent`, `ApprovalResponses`, `FunctionApprovalRequiredException` | See [Section 4.4.3](#section-443-tool-approval) |
+| 4.1.3 | The `AIAgent` listing: `RunAsync(IReadOnlyCollection<ChatMessage>, AgentSession, ...)`, `Task<AgentSession> CreateSessionAsync` | Messages are `IEnumerable<ChatMessage>`, the session is optional (`AgentSession?`), and the session methods return `ValueTask`. `AsAIFunction()` is an extension method, not a member |
 | 4.4.5 | `PersistentFile`, `client.Files.UploadAsync`, `PersistentFilePurpose` | `PersistentAgentFileInfo`, `client.Files.UploadFileAsync`, `PersistentAgentFilePurpose` |
 | 4.4.5 | `PersistentVectorStore`, `client.VectorStores.CreateAsync` | `PersistentAgentsVectorStore`, `client.VectorStores.CreateVectorStoreAsync` |
 | 4.4.5 | `new FileSearchToolResource(vectorStoreIds: [store.Id])` | Create it with `new FileSearchToolResource()`, then call `resource.VectorStoreIds.Add(store.Id)` |
 | 4.4.5 | `new BingGroundingToolDefinition(connectionId: id)` | `new BingGroundingToolDefinition(new BingGroundingSearchToolParameters([new BingGroundingSearchConfiguration(id)]))` |
-| 4.4.7 | `CreateAgentAsync(toolboxes: [new ToolboxReference(...)])` | That parameter doesn't exist. Use `project.AsAIAgent(model: ..., instructions: ..., tools: [new HostedMcpToolboxAITool("FrontierResearchTools")])` on an `AIProjectClient` |
+| 4.4.7 | `CreateAgentAsync(toolboxes: [new ToolboxReference(...)])` | That parameter doesn't exist. Use `project.AsAIAgent(model: ..., instructions: ..., tools: [new HostedMcpToolboxAITool("FrontierResearchTools")])` on an `AIProjectClient`, with `#pragma warning disable OPENAI001` |
 | 4.5.2, 4.5.4, 4.5.5 | `.Use(SecurityMiddleware.Apply)`, with `IReadOnlyCollection<ChatMessage>` and `AgentSession` parameters | Take `IEnumerable<ChatMessage>` and `AgentSession?`, then call `.Use(SecurityMiddleware.Apply, runStreamingFunc: null)`. The `AgentRunMiddleware` delegate in 4.5.2 changes the same way |
-| 4.5.3 | `.UseFunctionInvocation(callback)` on an agent builder | `.Use(callback)`, where the callback takes `(AIAgent, FunctionInvocationContext, next, CancellationToken)` and returns `ValueTask<object?>` |
+| 4.5.3, 6.5.5 | `.UseFunctionInvocation(callback)` on an agent builder, and tool middleware taking `(FunctionInvocationContext, next, CancellationToken)` | `.Use(callback)`, where the callback takes `(AIAgent, FunctionInvocationContext, next, CancellationToken)` and returns `ValueTask<object?>` |
 | 4.5.4 | `ChatClientAgentOptions.ClientFactory` | Build the client pipeline first with `chat.AsBuilder()...Build()`, then pass the result to `ChatClientAgent`. To change it for one run, use `ChatClientAgentRunOptions.ChatClientFactory` |
 | 4.8.1 | `new HostedMcpToolDefinition(serverLabel, serverUrl, connectionName)` | `new MCPToolDefinition(serverLabel, serverUrl)` |
 | 4.8.2 | `new HttpClientTransportOptions { Uri = ... }` | `new HttpClientTransportOptions { Endpoint = ... }` |
@@ -230,6 +239,8 @@ To run several agents in sequence, you can also use `AgentWorkflowBuilder.BuildS
 
 The fan-in behaviour was confirmed by running it on both package versions.
 
+An executor that yields an output, or sends a message, of a type other than its handler's return type must declare that type on the class, with `[YieldsOutput(typeof(T))]` or `[SendsMessage(typeof(T))]`. Without the declaration, the runtime drops the output without an error. A fan-in aggregator usually needs this.
+
 ### Section 4.6.6: checkpointing and human approval
 
 The concepts in this section are sound, but the code in it, including the worked approval example, does not compile, because the APIs in the left column of this table do not exist. The right column shows what to use instead.
@@ -258,6 +269,8 @@ Most of the client API printed in 4.7.2 and 4.7.4 doesn't exist. The concepts st
 | 4.7.2 | `card.Capabilities.LongRunningTasks` | There is no such property. `AgentCapabilities` has `Streaming` and `PushNotifications` |
 | 4.7.2 | `remote.StartTaskAsync(...)`, `A2ATask`, `task.RefreshAsync()`, `remote.StreamTaskAsync(id)` | `A2AClient.SendMessageAsync`, `GetTaskAsync` and `SubscribeToTaskAsync`, which take request objects, or `RunAsync` and `RunStreamingAsync` on the agent |
 | 4.7.3 | `app.MapA2A(pattern: ..., agentName: ..., cardOptions: new A2AAgentCardOptions { ... })` | Register a handler with `AddA2AAgent<THandler>(card)`, then call `app.MapA2A("/a2a")` and `app.MapWellKnownAgentCard(card, "/a2a")`, as in the sample |
+| 4.7.3 | The card at `/.well-known/a2a-agent-card`; messages at `POST /a2a/messages` and `/a2a/messages/stream`; the `curl` and `.http` examples | With the setup above, the card is at `GET /a2a/.well-known/agent-card.json`, and messages go to `POST /a2a` as JSON-RPC calls, so the printed JSON bodies don't work. Test with an A2A client instead. Checked against the running sample |
+| 4.7.2 | Fetching a card with `A2ACardResolver(new Uri(".../a2a"))` | The card path is resolved from the root of the host. Pass the host as the base address and the card path explicitly: `new A2ACardResolver(new Uri("https://host"), agentCardPath: "/a2a/.well-known/agent-card.json")` |
 
 ### Chapter 5
 
@@ -280,6 +293,8 @@ Most of the client API printed in 4.7.2 and 4.7.4 doesn't exist. The concepts st
 |---|---|---|
 | 6.1.2, 6.2.2, D.9 | `embedder.GenerateEmbeddingAsync(text)` | `embedder.GenerateAsync(text)`, which returns one `Embedding<float>` |
 | 6.1.2, 6.2.2, 6.2.3 | `IVectorStoreRecordCollection<TKey, TRecord>` | `VectorStoreCollection<TKey, TRecord>` |
+| 6.1.2, 6.2.2 | `store.SearchEmbeddingAsync(vector, top: n, ...)` | `store.SearchAsync(vector, top: n, ...)` |
+| 6.4.1 | `catch (Azure.RequestFailedException ex) when (ex.Status == 400)` | This compiles, but never catches anything. Azure OpenAI 2.x reports service errors as `System.ClientModel.ClientResultException`, so catch that instead. The block's `using OpenAI.Chat;` also becomes `using Microsoft.Extensions.AI;` |
 | 6.2.2 | `[VectorStoreRecordKey]`, `[VectorStoreRecordData]`, `[VectorStoreRecordVector(Dimensions: 1536, ...)]` | `[VectorStoreKey]`, `[VectorStoreData]`, `[VectorStoreVector(1536, DistanceFunction = DistanceFunction.CosineSimilarity)]` |
 | 6.2.1 | `new OpenAIClient(apiKeyString, options)` | `new OpenAIClient(new ApiKeyCredential(apiKeyString), options)` |
 | 6.3.2 | `ContentSafetyClient.ShieldPromptAsync`, `ShieldPromptOptions` | The stable `Azure.AI.ContentSafety` package has no Prompt Shields method. Call the [Shield Prompt REST API](https://learn.microsoft.com/en-us/rest/api/contentsafety/text-operations/shield-prompt?view=rest-contentsafety-2024-09-01) instead |
