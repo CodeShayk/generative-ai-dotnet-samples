@@ -394,17 +394,15 @@ For free experimentation, run a local model with Ollama, as in Section 1.4.3. Th
 
 Sections 5.1.2 and 5.4.1 describe a client that connects by sending `initialize`. That is still how the book's MCP 1.2 code works. MCP 2.x clients prefer the newer `2026-07-28` protocol revision, which removes `initialize`: they send a `server/discover` request first and use `initialize` only for older servers.
 
-This can cause an intermittent failure if you run the printed `McpClient.CreateAsync(transport)` code on MCP 2.x:
+By default, the client waits 5 seconds for an answer to `server/discover`, then also sends `initialize` on the same connection. A server that takes longer than that to start, as it might under `dotnet run` or `dnx`, receives both requests. A server built on MCP 2.0 to 2.3.x can then reject the second one, so the printed `McpClient.CreateAsync(transport)` code occasionally fails with:
 
 ```text
 Method 'initialize' is not available on protocol version '2026-07-28'
 ```
 
-**Why it happens:** by default, the client waits 5 seconds for an answer to `server/discover`, then also sends `initialize` on the same connection. A server that takes longer than that to start, as it might under `dotnet run` or `dnx`, receives both requests and can reject the second. The code at the `v1.0-first-print` tag uses MCP 1.2 and is not affected.
+This was SDK issue [#1954](https://github.com/modelcontextprotocol/csharp-sdk/issues/1954). [The fix](https://github.com/modelcontextprotocol/csharp-sdk/pull/1956) shipped in `ModelContextProtocol` 2.4.0. It changes the server, which now accepts the late `initialize`, and the session then uses the `initialize` handshake. The samples on `master` use 2.4.1, so their clients use the printed code unchanged. The code at the `v1.0-first-print` tag uses MCP 1.2 and is not affected.
 
-This is SDK issue [#1954](https://github.com/modelcontextprotocol/csharp-sdk/issues/1954). The [server-side fix](https://github.com/modelcontextprotocol/csharp-sdk/pull/1956) has merged, but it isn't in 2.3.1, the newest release on 2026-11-06, so you still need the client change below.
-
-**The fix,** which the samples on `master` now use, is to wait for the answer:
+**If you connect to a server built on MCP 2.0 to 2.3.x,** such as a third-party server you can't upgrade, the failure can still happen, because the fix is in the server. Make the client wait for the answer to `server/discover`, as the samples did while they used 2.3.x:
 
 ```csharp
 await using var client = await McpClient.CreateAsync(
@@ -412,4 +410,4 @@ await using var client = await McpClient.CreateAsync(
     new McpClientOptions { DiscoverProbeTimeout = Timeout.InfiniteTimeSpan });
 ```
 
-Older servers that report `server/discover` as an unknown method still connect normally. The one trade-off is a server that ignores the request and never answers: it now fails when `InitializationTimeout` expires (60 seconds by default), instead of falling back to `initialize` after 5 seconds.
+Older servers that report `server/discover` as an unknown method still connect normally with this setting. The one trade-off is a server that ignores the request and never answers: it then fails when `InitializationTimeout` expires (60 seconds by default), instead of falling back to `initialize` after 5 seconds.
