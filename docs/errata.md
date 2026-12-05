@@ -140,10 +140,17 @@ public sealed class EchoAgent : AIAgent
 
 ### Section 4.4.3: tool approval
 
-The approval pattern in this section is right, but its types don't exist. Wrap the tool in `ApprovalRequiredAIFunction`, then read the request from the response:
+The approval pattern in this section is right, but its types don't exist. Wrap the tool in `ApprovalRequiredAIFunction`, give the agent the wrapped tool in place of the original, then read the request from the response:
 
 ```csharp
 AIFunction guarded = new ApprovalRequiredAIFunction(deleteCustomer);
+
+// The agent must hold the wrapped tool, not the original, or the call runs without approval.
+AIAgent agent = new ChatClientAgent(chat, new ChatClientAgentOptions
+{
+    ChatOptions = new ChatOptions { Tools = [guarded] }
+});
+AgentSession session = await agent.CreateSessionAsync();
 
 AgentResponse response = await agent.RunAsync("Delete customer 42.", session);
 
