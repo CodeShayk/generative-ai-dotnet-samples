@@ -18,8 +18,8 @@ dotnet run --project samples/ch05-mcp/05.4-mcp-client -- http http://localhost:5
 Then at the `>` prompt:
 
 ```
-> Search {"query":"earbuds"}
-> Stock {"sku":"ECC-100"}
+> search {"query":"earbuds"}
+> stock {"sku":"ECC-100"}
 ```
 
 ## Manuscript reference

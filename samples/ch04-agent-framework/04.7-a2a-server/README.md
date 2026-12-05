@@ -4,7 +4,7 @@ Companion code for **Generative AI in .NET**, Chapter 4 section 4.7.3 ("Exposing
 
 Hosts a `ChatClientAgent` behind `MapA2A("/a2a")` so any A2A-compatible client (Python, .NET, TypeScript) can call it over HTTP using the agent card protocol.
 
-> **Preview package**: this sample depends on `Microsoft.Agents.AI.A2A`, currently published as a **preview** on NuGet. The pin in `Directory.Packages.props` is `1.3.0-preview.260423.1`. Bump it as new previews ship.
+> **Preview packages**: this sample depends on `Microsoft.Agents.AI.A2A` and `A2A.AspNetCore`, which are published only as **previews** on NuGet. The pins are `1.28.0-preview.261106.1` and `1.0.0-preview4`. They are set in `Directory.Packages.props` and repeated as `VersionOverride` attributes in `A2AServer.csproj`, because central package management won't restore these previews from the central pins alone. Bump them together as new previews ship: each `Microsoft.Agents.AI.A2A` preview depends on a specific `A2A` preview.
 
 ## Run it
 
@@ -19,7 +19,13 @@ The agent card is served at `http://localhost:5182/a2a/.well-known/agent-card.js
 curl http://localhost:5182/a2a/.well-known/agent-card.json
 ```
 
-Pair this with `A2AAgent.ConnectAsync(...)` from a separate program -- see Chapter 4.7.2 for the consumer side.
+To call it from a separate program, wrap an `A2AClient` as an agent:
+
+```csharp
+AIAgent remote = new A2AClient(new Uri("http://localhost:5182/a2a"), httpClient).AsAIAgent();
+```
+
+Chapter 4.7.2 covers the consumer side, but the client API printed there has changed; see the [errata](../../../docs/errata.md#section-47-a2a-agents).
 
 ## Manuscript reference
 

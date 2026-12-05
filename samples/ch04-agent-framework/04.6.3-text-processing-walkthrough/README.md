@@ -2,7 +2,7 @@
 
 Companion code for **Generative AI in .NET**, Chapter 4 section 4.6.3 ("Building Your First Workflow").
 
-A minimal `Microsoft.Agents.AI.Workflows` pipeline: input -> uppercase -> reverse -> output. Demonstrates `WorkflowBuilder`, `Executor.From<,>`, `SetStartExecutor`, `AddEdge`, `SetOutputExecutor`, plus the streaming event API via `RunStreamingAsync`.
+A minimal `Microsoft.Agents.AI.Workflows` pipeline: input -> uppercase -> reverse -> output. Demonstrates `FunctionExecutor<TInput, TOutput>` (an executor built from a lambda), `WorkflowBuilder` (which takes the start executor in its constructor), `AddEdge` and `WithOutputFrom`. It runs the workflow once with `InProcessExecution.RunAsync`, then streams its events with `InProcessExecution.RunStreamingAsync` and `WatchStreamAsync`.
 
 ## Run it
 
