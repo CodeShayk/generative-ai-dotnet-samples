@@ -18,9 +18,8 @@ void Show(string key)
 Console.WriteLine("Resolved configuration values (sources merged in order: appsettings -> user-secrets -> env):");
 Show("OpenAI:ApiKey");
 Show("AzureOpenAI:Endpoint");
-Show("AzureOpenAI:Key");
+Show("AzureOpenAI:ApiKey");
 Show("Anthropic:ApiKey");
-Show("GitHub:Token");
 
 Console.WriteLine();
 Console.WriteLine("Add a secret with:");
