@@ -4,7 +4,7 @@ Companion code for **Generative AI in .NET**, Chapter 4 section 4.7.3 ("Exposing
 
 Hosts a `ChatClientAgent` behind `MapA2A("/a2a")` so any A2A-compatible client (Python, .NET, TypeScript) can call it over HTTP using the agent card protocol.
 
-> **Preview packages**: this sample depends on `Microsoft.Agents.AI.A2A` and `A2A.AspNetCore`, which are published only as **previews** on NuGet. The pins are `1.28.0-preview.261106.1` and `1.0.0-preview4`. They are set in `Directory.Packages.props` and repeated as `VersionOverride` attributes in `A2AServer.csproj`, because central package management won't restore these previews from the central pins alone. Bump them together as new previews ship: each `Microsoft.Agents.AI.A2A` preview depends on a specific `A2A` preview.
+> **Preview packages**: this sample depends on `Microsoft.Agents.AI.A2A` and `A2A.AspNetCore`, which are published only as **previews** on NuGet. The pins are `1.28.0-preview.261106.1` and `1.0.0-preview4`, set in `Directory.Packages.props` like every other package. Bump them together as new previews ship: each `Microsoft.Agents.AI.A2A` preview depends on a specific `A2A` preview.
 
 ## Run it
 
