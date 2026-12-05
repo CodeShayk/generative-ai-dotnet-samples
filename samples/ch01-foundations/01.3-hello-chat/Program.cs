@@ -46,14 +46,6 @@ static IChatClient ChooseClient(IConfiguration config, string? profile)
             .GetChatClient(config["OpenAI:Model"] ?? "gpt-4o-mini")
             .AsIChatClient(),
 
-        "github" => new OpenAIClient(
-                new System.ClientModel.ApiKeyCredential(
-                    config["GitHub:Token"] ?? Environment.GetEnvironmentVariable("GITHUB_TOKEN")
-                    ?? throw new InvalidOperationException("Set GitHub:Token or GITHUB_TOKEN.")),
-                new OpenAIClientOptions { Endpoint = new Uri("https://models.inference.ai.azure.com") })
-            .GetChatClient(config["GitHub:Model"] ?? "gpt-4o-mini")
-            .AsIChatClient(),
-
         _ => new OllamaApiClient(
             new Uri(config["Ollama:Endpoint"] ?? "http://localhost:11434"),
             config["Ollama:Model"] ?? "phi4-mini"),

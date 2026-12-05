@@ -384,6 +384,12 @@ The "Last validated" line at the start of each chapter, and Appendix A, list the
 
 [`version-matrix.md`](version-matrix.md) has the full, current list.
 
+### GitHub Models has been retired
+
+Chapter 1 recommends GitHub Models for free cloud experimentation (Sections 1.2.2 and 1.4.2, and the chapter summary), and the `01.3-hello-chat` sample at the `v1.0-first-print` tag offers it as the `github` provider. GitHub [retired GitHub Models on July 30, 2026](https://github.blog/changelog/2026-07-30-github-models-is-now-retired/): its playground, model catalog and inference API are gone, and the endpoint `https://models.inference.ai.azure.com` no longer resolves, so that code can't connect.
+
+For free experimentation, run a local model with Ollama, as in Section 1.4.3. The `01.3-hello-chat` sample on `master` offers Ollama and OpenAI only. Appendices A and C still list GitHub Models among the endpoints the `OpenAI` packages can reach; ignore that entry.
+
 ### MCP 2.x: new handshake and an intermittent connection failure
 
 Sections 5.1.2 and 5.4.1 describe a client that connects by sending `initialize`. That is still how the book's MCP 1.2 code works. MCP 2.x clients prefer the newer `2026-07-28` protocol revision, which removes `initialize`: they send a `server/discover` request first and use `initialize` only for older servers.

@@ -85,7 +85,7 @@ generative-ai-dotnet-samples/
 
 - **.NET 10 SDK** (`dotnet --version` should be 10.0.x). The printed book targets .NET 9; to follow the code exactly as printed, check out the `v1.0-first-print` tag and use a .NET 9 SDK.
 - **Provider credentials** for samples that hit a live model -- each sample's README names exactly which it needs:
-  - `OPENAI_API_KEY` for OpenAI / GitHub Models samples.
+  - `OPENAI_API_KEY` for OpenAI samples.
   - `AZURE_OPENAI_ENDPOINT` + `AZURE_OPENAI_KEY` for Azure OpenAI samples.
   - `ANTHROPIC_API_KEY` for Claude samples.
 - **[Ollama](https://ollama.com/)** for the offline samples and any sample that lists Ollama as its default profile.
