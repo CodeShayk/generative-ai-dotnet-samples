@@ -13,7 +13,9 @@
 ---
 ## Overview
 
-**Runnable code samples** - Every sample code in this repo corresponds to a section of the printed book. The full book-to-code map lives in [`docs/citation-index.md`](docs/citation-index.md). When the book condenses a section in favor of pointing here, the manuscript cites a **tag** (e.g. `v1.0-first-print`) so the cited code matches the print run -- `master` will drift as the surrounding APIs evolve.
+**Runnable code samples** - Every sample code in this repo corresponds to a section of the printed book. The full book-to-code map lives in [`docs/citation-index.md`](docs/citation-index.md). When the book condenses a section in favor of pointing here, the manuscript cites a **tag** so the cited code matches the printing: `v1.0-first-print` in the first printing, `v1.1-second-print` in the second -- `master` will drift as the surrounding APIs evolve.
+
+> **Which printing do you have?** Look at the copyright page. If it says *Second printing, with corrections: December 2026*, your book targets .NET 10, its citations point at [`v1.1-second-print`](https://github.com/CodeShayk/generative-ai-dotnet-samples/tree/v1.1-second-print), and the corrections in [`docs/errata.md`](docs/errata.md) are already in it. Otherwise you have the first printing (May 2026, .NET 9): use [`v1.0-first-print`](https://github.com/CodeShayk/generative-ai-dotnet-samples/tree/v1.0-first-print) and read the errata.
 
 > **About this code.** These are **teaching samples**, not production-grade libraries. They are written for clarity over coverage: each sample demonstrates a single technique, with error handling, retry, observability, and configuration shown to a useful depth rather than exhaustively. Patterns covered -- prompt caching, resilience, evaluation, model routing, output guards, MCP transports -- are real and copy-pasteable, but hardening, threat-modeling, and cost-bounding them for your environment is your responsibility.
 
@@ -83,7 +85,7 @@ generative-ai-dotnet-samples/
 
 ## Prerequisites
 
-- **.NET 10 SDK** (`dotnet --version` should be 10.0.x). The printed book targets .NET 9; to follow the code exactly as printed, check out the `v1.0-first-print` tag and use a .NET 9 SDK.
+- **.NET 10 SDK** (`dotnet --version` should be 10.0.x). The second printing of the book targets .NET 10, like `master`. The first printing targets .NET 9: to follow its code exactly as printed, check out the `v1.0-first-print` tag and use a .NET 9 SDK.
 - **Provider credentials** for samples that hit a live model -- each sample's README names exactly which it needs:
   - `OPENAI_API_KEY` for OpenAI samples.
   - `AZURE_OPENAI_ENDPOINT` + `AZURE_OPENAI_KEY` for Azure OpenAI samples.
@@ -165,8 +167,8 @@ CI catches build-level drift but not all runtime regressions. For the model-ID s
 
 | Tag | Meaning |
 |---|---|
-| `v1.0-first-print` | Code as it appears in the first print run of the book. |
-| `v1.x-second-print` | Updated for any subsequent print revisions (placeholder; not yet cut). |
+| `v1.0-first-print` | Code for the first printing (May 2026, .NET 9). [`docs/errata.md`](docs/errata.md) lists its corrections. |
+| `v1.1-second-print` | Code for the second printing (December 2026, .NET 10, with Microsoft.Extensions.AI 10.11, Agents 1.28 and MCP 2.4.1). The second printing's citations point here. |
 | `master` | Always-current; tracks latest LTS .NET (currently .NET 10) + Microsoft.Extensions.AI. May drift from any specific print run. |
 
 Use a **tag** in any URL you cite from the book -- never `master`.
@@ -183,7 +185,7 @@ Before opening a PR: run `dotnet build` from the repo root and confirm the affec
 
 ## Errata
 
-Known corrections and post-print updates are listed in [`docs/errata.md`](docs/errata.md). To report a new one, open an issue at [github.com/CodeShayk/generative-ai-dotnet-samples](https://github.com/CodeShayk/generative-ai-dotnet-samples/issues). Confirmed errata roll into the next print tag.
+Corrections to the first printing, and updates since it went to print, are listed in [`docs/errata.md`](docs/errata.md). The second printing (December 2026) includes all of them. To report a new one, open an issue at [github.com/CodeShayk/generative-ai-dotnet-samples](https://github.com/CodeShayk/generative-ai-dotnet-samples/issues). Confirmed errata roll into the next printing and its tag.
 
 ## License
 
