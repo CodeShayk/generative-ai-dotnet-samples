@@ -270,7 +270,7 @@ Most of the client API printed in 4.7.2 and 4.7.4 doesn't exist. The concepts st
 
 | Section | As printed | Use instead |
 |---|---|---|
-| 4.7.2, 4.7.4 | `A2AAgent.ConnectAsync(endpoint, new A2AAgentOptions { ... })` | `AIAgent remote = new A2AClient(endpoint, httpClient).AsAIAgent(name: "ResearchSpecialist");` |
+| 4.7.2, 4.7.4 | `A2AAgent.ConnectAsync(endpoint, new A2AAgentOptions { ... })` | `AIAgent remote = new A2AClient(endpoint, httpClient).AsAIAgent();`. To name the agent on `master`, pass `new A2AAgentOptions { Name = "ResearchSpecialist" }` from `Microsoft.Agents.AI.A2A`. With the print versions, pass `name: "ResearchSpecialist"` instead; `Microsoft.Agents.AI.A2A` 1.28 removed that overload |
 | 4.7.2 | `AuthInterceptor` | Set up authentication on the `HttpClient` you pass in, using its default headers or a `DelegatingHandler` |
 | 4.7.2 | `A2AAgent.FetchCardAsync(uri)`, `A2AAgentCard` | `AgentCard card = await new A2ACardResolver(uri).GetAgentCardAsync();`. You can then call `card.AsAIAgent()` |
 | 4.7.2 | `card.Capabilities.LongRunningTasks` | There is no such property. `AgentCapabilities` has `Streaming` and `PushNotifications` |
