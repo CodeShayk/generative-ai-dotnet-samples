@@ -2,7 +2,9 @@
 
 Companion code for **Generative AI in .NET**, Chapter 1 sections 1.3.2 -- 1.3.3.
 
-A console hello-world that calls `IChatClient` with a small recipe-assistant system prompt, then streams a follow-up turn. Provider is selectable at run time -- Ollama (default, offline), OpenAI direct, or GitHub Models.
+A console hello-world that calls `IChatClient` with a small recipe-assistant system prompt, then streams a follow-up turn. Provider is selectable at run time -- Ollama (default, offline) or OpenAI direct.
+
+> **GitHub Models was retired** by GitHub on 2026-07-30, and its endpoint no longer exists, so the `github` provider from the first print has been removed. See [`docs/errata.md`](../../../docs/errata.md#github-models-has-been-retired).
 
 ## Run it
 
@@ -13,15 +15,11 @@ dotnet run --project samples/ch01-foundations/01.3-hello-chat
 # OpenAI direct
 export OPENAI_API_KEY=sk-...
 dotnet run --project samples/ch01-foundations/01.3-hello-chat -- openai
-
-# GitHub Models
-export GITHUB_TOKEN=ghp_...
-dotnet run --project samples/ch01-foundations/01.3-hello-chat -- github
 ```
 
 ## What it shows
 
-- Constructing `IChatClient` from three different providers behind a single interface.
+- Constructing `IChatClient` from two different providers behind a single interface.
 - Building a `List<ChatMessage>` with system + user turns.
 - Calling both `GetResponseAsync` (full response) and `GetStreamingResponseAsync` (token stream).
 - Using `AddMessages` to grow the history correctly between turns.
@@ -34,4 +32,4 @@ dotnet run --project samples/ch01-foundations/01.3-hello-chat -- github
 
 - .NET 10 SDK.
 - Optional: Ollama running locally with `phi4-mini` pulled (`ollama pull phi4-mini`).
-- Optional: `OPENAI_API_KEY` or `GITHUB_TOKEN` for cloud providers.
+- Optional: `OPENAI_API_KEY` for the OpenAI provider.

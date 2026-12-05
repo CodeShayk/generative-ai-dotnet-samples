@@ -17,14 +17,15 @@ dotnet run --project samples/ch05-mcp/cached-mcp-tool-provider -- dnx Microsoft.
 Or use any other stdio-based MCP server. Expected output:
 
 ```
-First call -- fetches from server.
-  N tool(s):
-    - tool_a
-    - tool_b
-    ...
+First call -- fetches and caches:
+  - tool_a                         <description>
+  - tool_b                         <description>
 
-Second call -- served from cache.
-  N tool(s) (cached=True)
+Second call -- served from cache:
+  - tool_a                         <description>
+  - tool_b                         <description>
+
+(If the server emits a tools/list_changed notification, the cache is invalidated.)
 ```
 
 ## Manuscript reference

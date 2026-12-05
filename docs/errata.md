@@ -2,7 +2,7 @@
 
 For the first print of *Generative AI in .NET* and the code at the [`v1.0-first-print`](https://github.com/CodeShayk/generative-ai-dotnet-samples/tree/v1.0-first-print) tag.
 
-**Last updated:** 2026-11-10
+**Last updated:** 2026-12-05
 
 This page has two parts:
 
@@ -262,7 +262,7 @@ The concepts in this section are sound, but the code in it, including the worked
 | `context.EmitEventAsync(new WorkflowEvent(name, data))` (also in 4.6.2) | `context.AddEventAsync(...)` with your own `WorkflowEvent` subclass |
 | `ICheckpointable`, `Checkpoint()`, `Restore()` | Override `OnCheckpointingAsync` and `OnCheckpointRestoredAsync` on the executor |
 
-For a complete example, see the new sample [`04.6.6-checkpointing-approval`](../samples/ch04-agent-framework/04.6.6-checkpointing-approval/). It pauses an expense workflow for approval, saves a checkpoint to disk, resumes from that checkpoint, and finishes with state written before the pause. It needs no model or API key. A two-process version of the same code, with the pause and the resume in separate runs, also passed on Workflows 1.3.0 and 1.27.0.
+For a complete example, see the new sample [`04.6.6-checkpointing-approval`](../samples/ch04-agent-framework/04.6.6-checkpointing-approval/). It pauses an expense workflow for approval, saves a checkpoint to disk, resumes from that checkpoint, and finishes with state written before the pause. It needs no model or API key. A two-process version of the same code, with the pause and the resume in separate runs, also passed on Workflows 1.3.0, 1.27.0 and 1.28.0.
 
 ### Section 4.7: A2A agents
 
@@ -270,7 +270,7 @@ Most of the client API printed in 4.7.2 and 4.7.4 doesn't exist. The concepts st
 
 | Section | As printed | Use instead |
 |---|---|---|
-| 4.7.2, 4.7.4 | `A2AAgent.ConnectAsync(endpoint, new A2AAgentOptions { ... })` | `AIAgent remote = new A2AClient(endpoint, httpClient).AsAIAgent(name: "ResearchSpecialist");` |
+| 4.7.2, 4.7.4 | `A2AAgent.ConnectAsync(endpoint, new A2AAgentOptions { ... })` | `AIAgent remote = new A2AClient(endpoint, httpClient).AsAIAgent();`. To name the agent on `master`, pass `new A2AAgentOptions { Name = "ResearchSpecialist" }` from `Microsoft.Agents.AI.A2A`. With the print versions, pass `name: "ResearchSpecialist"` instead; `Microsoft.Agents.AI.A2A` 1.28 removed that overload |
 | 4.7.2 | `AuthInterceptor` | Set up authentication on the `HttpClient` you pass in, using its default headers or a `DelegatingHandler` |
 | 4.7.2 | `A2AAgent.FetchCardAsync(uri)`, `A2AAgentCard` | `AgentCard card = await new A2ACardResolver(uri).GetAgentCardAsync();`. You can then call `card.AsAIAgent()` |
 | 4.7.2 | `card.Capabilities.LongRunningTasks` | There is no such property. `AgentCapabilities` has `Streaming` and `PushNotifications` |
@@ -379,26 +379,30 @@ The "Last validated" line at the start of each chapter, and Appendix A, list the
 | Package | In the book | On `master` |
 |---|---|---|
 | `Microsoft.Extensions.AI` | 10.5.2 | 10.11.0 |
-| `Microsoft.Agents.AI` | 1.3.x | 1.27.0 |
-| `ModelContextProtocol` | 1.2.x | 2.3.1 |
+| `Microsoft.Agents.AI` | 1.3.x | 1.28.0 |
+| `ModelContextProtocol` | 1.2.x | 2.4.1 |
 
 [`version-matrix.md`](version-matrix.md) has the full, current list.
+
+### GitHub Models has been retired
+
+Chapter 1 recommends GitHub Models for free cloud experimentation (Sections 1.2.2 and 1.4.2, and the chapter summary), and the `01.3-hello-chat` sample at the `v1.0-first-print` tag offers it as the `github` provider. GitHub [retired GitHub Models on July 30, 2026](https://github.blog/changelog/2026-07-30-github-models-is-now-retired/): its playground, model catalog and inference API are gone, and the endpoint `https://models.inference.ai.azure.com` no longer resolves, so that code can't connect.
+
+For free experimentation, run a local model with Ollama, as in Section 1.4.3. The `01.3-hello-chat` sample on `master` offers Ollama and OpenAI only. Appendices A and C still list GitHub Models among the endpoints the `OpenAI` packages can reach; ignore that entry.
 
 ### MCP 2.x: new handshake and an intermittent connection failure
 
 Sections 5.1.2 and 5.4.1 describe a client that connects by sending `initialize`. That is still how the book's MCP 1.2 code works. MCP 2.x clients prefer the newer `2026-07-28` protocol revision, which removes `initialize`: they send a `server/discover` request first and use `initialize` only for older servers.
 
-This can cause an intermittent failure if you run the printed `McpClient.CreateAsync(transport)` code on MCP 2.x:
+By default, the client waits 5 seconds for an answer to `server/discover`, then also sends `initialize` on the same connection. A server that takes longer than that to start, as it might under `dotnet run` or `dnx`, receives both requests. A server built on MCP 2.0 to 2.3.x can then reject the second one, so the printed `McpClient.CreateAsync(transport)` code occasionally fails with:
 
 ```text
 Method 'initialize' is not available on protocol version '2026-07-28'
 ```
 
-**Why it happens:** by default, the client waits 5 seconds for an answer to `server/discover`, then also sends `initialize` on the same connection. A server that takes longer than that to start, as it might under `dotnet run` or `dnx`, receives both requests and can reject the second. The code at the `v1.0-first-print` tag uses MCP 1.2 and is not affected.
+This was SDK issue [#1954](https://github.com/modelcontextprotocol/csharp-sdk/issues/1954). [The fix](https://github.com/modelcontextprotocol/csharp-sdk/pull/1956) shipped in `ModelContextProtocol` 2.4.0. It changes the server, which now accepts the late `initialize`, and the session then uses the `initialize` handshake. The samples on `master` use 2.4.1, so their clients use the printed code unchanged. The code at the `v1.0-first-print` tag uses MCP 1.2 and is not affected.
 
-This is SDK issue [#1954](https://github.com/modelcontextprotocol/csharp-sdk/issues/1954). The [server-side fix](https://github.com/modelcontextprotocol/csharp-sdk/pull/1956) has merged, but it isn't in 2.3.1, the newest release on 2026-11-06, so you still need the client change below.
-
-**The fix,** which the samples on `master` now use, is to wait for the answer:
+**If you connect to a server built on MCP 2.0 to 2.3.x,** such as a third-party server you can't upgrade, the failure can still happen, because the fix is in the server. Make the client wait for the answer to `server/discover`, as the samples did while they used 2.3.x:
 
 ```csharp
 await using var client = await McpClient.CreateAsync(
@@ -406,4 +410,4 @@ await using var client = await McpClient.CreateAsync(
     new McpClientOptions { DiscoverProbeTimeout = Timeout.InfiniteTimeSpan });
 ```
 
-Older servers that report `server/discover` as an unknown method still connect normally. The one trade-off is a server that ignores the request and never answers: it now fails when `InitializationTimeout` expires (60 seconds by default), instead of falling back to `initialize` after 5 seconds.
+Older servers that report `server/discover` as an unknown method still connect normally with this setting. The one trade-off is a server that ignores the request and never answers: it then fails when `InitializationTimeout` expires (60 seconds by default), instead of falling back to `initialize` after 5 seconds.
