@@ -37,7 +37,7 @@ Part 2: resume and approve
   E-1042 APPROVED: Within policy.
 ```
 
-Both parts run in one process so the sample stays simple. To resume in a different process, save the checkpoint's `SessionId` and `CheckpointId`, then pass them to `new CheckpointInfo(sessionId, checkpointId)`. A two-process version of this code was tested on Workflows 1.3.0 and 1.27.0.
+Both parts run in one process so the sample stays simple. To resume in a different process, save the checkpoint's `SessionId` and `CheckpointId`, then pass them to `new CheckpointInfo(sessionId, checkpointId)`. A two-process version of this code was tested on Workflows 1.3.0, 1.27.0 and 1.28.0.
 
 ## Keep in mind
 

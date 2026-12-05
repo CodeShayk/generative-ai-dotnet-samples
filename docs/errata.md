@@ -262,7 +262,7 @@ The concepts in this section are sound, but the code in it, including the worked
 | `context.EmitEventAsync(new WorkflowEvent(name, data))` (also in 4.6.2) | `context.AddEventAsync(...)` with your own `WorkflowEvent` subclass |
 | `ICheckpointable`, `Checkpoint()`, `Restore()` | Override `OnCheckpointingAsync` and `OnCheckpointRestoredAsync` on the executor |
 
-For a complete example, see the new sample [`04.6.6-checkpointing-approval`](../samples/ch04-agent-framework/04.6.6-checkpointing-approval/). It pauses an expense workflow for approval, saves a checkpoint to disk, resumes from that checkpoint, and finishes with state written before the pause. It needs no model or API key. A two-process version of the same code, with the pause and the resume in separate runs, also passed on Workflows 1.3.0 and 1.27.0.
+For a complete example, see the new sample [`04.6.6-checkpointing-approval`](../samples/ch04-agent-framework/04.6.6-checkpointing-approval/). It pauses an expense workflow for approval, saves a checkpoint to disk, resumes from that checkpoint, and finishes with state written before the pause. It needs no model or API key. A two-process version of the same code, with the pause and the resume in separate runs, also passed on Workflows 1.3.0, 1.27.0 and 1.28.0.
 
 ### Section 4.7: A2A agents
 
