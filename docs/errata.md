@@ -2,6 +2,8 @@
 
 For the first print of *Generative AI in .NET* and the code at the [`v1.0-first-print`](https://github.com/CodeShayk/generative-ai-dotnet-samples/tree/v1.0-first-print) tag.
 
+> **Have the second printing?** If your copyright page says *Second printing, with corrections: December 2026*, every correction and update on this page is already in your book, and its code is at the [`v1.1-second-print`](https://github.com/CodeShayk/generative-ai-dotnet-samples/tree/v1.1-second-print) tag. You don't need this page.
+
 **Last updated:** 2026-12-05
 
 This page has two parts:
@@ -357,7 +359,39 @@ System.ArgumentException: Value cannot be an empty string. (Parameter 'key')
 
 The sample's `appsettings.json` contains `"ApiKey": ""`, and that empty value takes priority over the environment variable. It is fixed on `master`. To fix your own copy, delete that line from `appsettings.json`.
 
+### Found while preparing the second printing
+
+Every printed block was compiled again for the second printing, this time on both the print versions and .NET 10, with a check that also catches blocks that only fail when pasted into a single file. These turned up as well. Like everything above, they apply to the first printing, and the second printing fixes them.
+
+| Section | As printed | Use instead |
+|---|---|---|
+| 1.3.3 | The Entra ID and API-key alternatives share one block, and both declare `IChatClient chatClient` | Use one or the other; together they don't compile |
+| 1.4.4 | `dotnet user-secrets set "GitHub:Token" ...` | Only GitHub Models used this token, and it has been retired (see [below](#github-models-has-been-retired)); skip it |
+| 2.2.1 | "`.WithCancellation()` ... from `System.Linq.AsyncEnumerable`" | It is `TaskAsyncEnumerableExtensions.WithCancellation` in `System.Threading.Tasks`, part of the base class library, so no package is needed |
+| 3.1.3 | The block's `using` lines | Add `using Microsoft.Extensions.Hosting;` for `Host.CreateApplicationBuilder` |
+| 3.1.8, 3.2.8, 3.3.1 | `Configuration["AzureOpenAI:Key"]` | `Configuration["AzureOpenAI:ApiKey"]`, the name Section 1.4.4 tells you to set |
+| 3.2.8 | `ConversationStore` is registered and used but never printed | Write one: a `ConcurrentDictionary<string, List<ChatMessage>>`, with `GetHistory(id)` returning a copy as `IReadOnlyList<ChatMessage>` and `Append(id, message)` keeping the last 20 messages (the sliding window from 2.1.2) |
+| 3.4.5 | `logger.LogError(ex, "... {Id}", ticket.Id)` | `SupportTicket` has no `Id`; log `ticket.Title` |
+| 4.1.4 | The package table describes `Microsoft.Agents.AI.AzureAI` as Azure AI Inference support | It was the Foundry integration, and NuGet now marks it deprecated in favor of `Microsoft.Agents.AI.Foundry` |
+| 4.1.4 | `<PackageReference>` lines printed as C#, pinned to `1.0.0` | They belong in the `.csproj`, pinned to a current version |
+| 4.2.2, 4.4.4, 4.4.5 | The `PersistentAgentsClient` extension methods | They compile with an obsolete warning: Microsoft points new Foundry agents to `Microsoft.Agents.AI.Foundry` |
+| 4.4.3 | `agent.RunAsync(..., thread)` with no `thread` declared | `AgentSession session = await agent.CreateSessionAsync();` before the first run, then pass `session` |
+| 4.4.4 | `NCalc.Expression.Compile(expression, true).Invoke()` | NCalc has no `Compile`: `new NCalc.Expression(expression).Evaluate()` |
+| 4.6.4 | The first example's `ClassifiedDoc(string Text, string Kind)` | Add `double Confidence`, which 4.6.2 and the full example read |
+| 4.8 | `serverUrl: "https://mcp.foundry.microsoft.com/cosmos"` | Not a real endpoint; copy the URL from the server's entry in Foundry's MCP catalog |
+| 5.2.10, 5.6.5 | The blocks' `using` lines | Add `using Microsoft.Extensions.Configuration;` for `GetConnectionString` and `Get<T>` |
+| 5.4.5 | `args` as the tool-arguments dictionary | In a top-level `Program.cs`, `args` is already the command-line `string[]`; give the dictionary another name, such as `toolArgs` |
+| 5.7.1 | Tools as `[McpServerTool]` methods, registered with `AddMcpServer().WithToolsFromAssembly()` in a Functions app | The Functions MCP extension only serves functions. Give each tool `[Function(...)]`, a `[McpToolTrigger("name", "description")] ToolInvocationContext` parameter and `[McpToolProperty("arg", "description", isRequired: true)]` parameters, and reference `Microsoft.Azure.Functions.Worker.Extensions.Mcp` 1.x. The MCP SDK package and `AddMcpServer` aren't needed |
+| 5.8.2 | The block's `using` lines | Add `using Microsoft.AspNetCore.Hosting;` for `UseEnvironment` |
+| 5.8.5 | `options.Value.ProjectRoot` with no options type, and `resolved.StartsWith(options.Value.ProjectRoot)` | Declare an options class with `ProjectRoot`, and compare against the full root path plus a trailing directory separator. Otherwise a root of `/srv/app` also accepts `/srv/app-secrets/...` |
+| 6.2.4, 6.3.4, 6.4.1 | The blocks' `using` lines, outside a Web SDK project | Add `using Microsoft.Extensions.DependencyInjection;` (6.2.4, 6.3.4) or `using Microsoft.Extensions.Logging;` (6.4.1) |
+| 6.5.3 | `additionalContext: [new("ideal_answer", idealAnswer)]` | `EvaluationContext` is abstract: `new GroundednessEvaluatorContext(idealAnswer)` |
+| D.5 | `Tools = new AIFunction[] { GetWeather, GetCalendar }` | Methods aren't tools: `Tools = [AIFunctionFactory.Create(GetWeather), AIFunctionFactory.Create(GetCalendar)]` |
+| 3.3.2, 4.5.2, 4.6.2, 4.6.4, 4.6.5, 4.6.6, 4.6.7, 4.7.2, D.8 | Type declarations printed above the top-level statements | Pasted into one `Program.cs`, this fails with CS8803. Put the types below the statements, or in their own files |
+
 ## Updates since print
+
+The second printing (December 2026) includes all of these updates.
 
 ### `master` now targets .NET 10
 
