@@ -2,7 +2,7 @@
 
 For the first print of *Generative AI in .NET* and the code at the [`v1.0-first-print`](https://github.com/CodeShayk/generative-ai-dotnet-samples/tree/v1.0-first-print) tag.
 
-**Last updated:** 2026-11-10
+**Last updated:** 2026-12-05
 
 This page has two parts:
 
@@ -379,8 +379,8 @@ The "Last validated" line at the start of each chapter, and Appendix A, list the
 | Package | In the book | On `master` |
 |---|---|---|
 | `Microsoft.Extensions.AI` | 10.5.2 | 10.11.0 |
-| `Microsoft.Agents.AI` | 1.3.x | 1.27.0 |
-| `ModelContextProtocol` | 1.2.x | 2.3.1 |
+| `Microsoft.Agents.AI` | 1.3.x | 1.28.0 |
+| `ModelContextProtocol` | 1.2.x | 2.4.1 |
 
 [`version-matrix.md`](version-matrix.md) has the full, current list.
 
